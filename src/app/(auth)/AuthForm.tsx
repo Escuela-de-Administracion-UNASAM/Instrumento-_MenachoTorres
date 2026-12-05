@@ -17,17 +17,14 @@ export function AuthForm({ mode }: { mode: "login" | "registro" }) {
     </label>
   );
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
-      <div className="mb-6 text-center">
-        <span className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-olive-600 text-white"><GraduationCap /></span>
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-4">
+      <div className="mb-4 text-center">
+        <span className="mx-auto mb-2 flex size-12 items-center justify-center rounded-2xl bg-olive-600 text-white [@media(max-height:760px)]:hidden"><GraduationCap /></span>
         <h1 className="text-2xl font-bold tracking-tight">INSTRUMENTO DE TESIS</h1>
         <p className="mt-1 text-sm text-slate-600">Herramienta digital inteligente para la creación y validación de instrumentos científicos</p>
       </div>
-      <form action={action} className="card animate-fade space-y-4">
-        <div>
-          <h2 className="font-semibold">{register ? "Crear mi cuenta" : "Entrar a mi cuenta"}</h2>
-          <p className="mt-1 text-sm text-slate-600">{register ? "Es para quien investiga. Las personas encuestadas no necesitan cuenta." : "¿Es tu primera vez? Crea una cuenta con el enlace de abajo."}</p>
-        </div>
+      <form action={action} className="card animate-fade space-y-3">
+        <h2 className="font-semibold">{register ? "Crear mi cuenta" : "Entrar a mi cuenta"}</h2>
         {register && field("name", "Nombre", "text", "name")}
         {field("email", "Correo electrónico", "email", "email")}
         {field("password", "Contraseña", visible ? "text" : "password", register ? "new-password" : "current-password", register ? "Usa al menos 10 caracteres." : undefined)}
@@ -47,11 +44,6 @@ export function AuthForm({ mode }: { mode: "login" | "registro" }) {
           </Link>
         </p>
       </form>
-      <ol className="mt-6 space-y-1 text-sm text-slate-600" aria-label="Cómo funciona">
-        <li><strong>1.</strong> Describe tu investigación y lo que quieres medir.</li>
-        <li><strong>2.</strong> Crea las preguntas, con ayuda de IA si quieres.</li>
-        <li><strong>3.</strong> Comparte el enlace y revisa las respuestas.</li>
-      </ol>
     </main>
   );
 }

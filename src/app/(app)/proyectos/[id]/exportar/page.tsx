@@ -3,6 +3,7 @@
 import { Code2, FileSpreadsheet, FileText, Loader2, Sheet, Type } from "lucide-react";
 import { useState } from "react";
 import { useProject } from "@/components/ProjectStore";
+import { Toast, ToastLink } from "@/components/Toast";
 import { PageHeader } from "@/components/ui";
 import { download } from "@/lib/download";
 
@@ -11,7 +12,7 @@ const FORMATS = [
   ["docx", "Word", "El mismo contenido en un documento editable.", Type],
   ["xlsx", "Excel", "Cada pregunta con variable, dimensión, indicador y escala.", FileSpreadsheet],
   ["csv", "CSV", "Tabla de preguntas para otras herramientas.", Sheet],
-  ["html", "HTML autónomo", "Cuestionario en un solo archivo. No envía respuestas al servidor.", Code2],
+  ["html", "HTML autónomo", "Para mostrar o imprimir. No envía ni guarda respuestas.", Code2],
 ] as const;
 
 export default function Exportar() {
@@ -27,10 +28,9 @@ export default function Exportar() {
   };
   return (
     <>
-      <PageHeader title="Descargar documentos" description="Las respuestas se descargan desde «Publicar y resultados»." />
-      {!project.questions.length && <p className="alert-warn mb-4">El proyecto aún no tiene preguntas.</p>}
-      {project.questions.some((q) => !q.reviewed) && <p className="alert-warn mb-4">Hay ítems generados por IA pendientes de revisión; se marcarán así en los archivos.</p>}
-      <p className="alert-info mb-4">El HTML autónomo sirve para mostrar o imprimir el cuestionario: <strong>no envía ni guarda respuestas en el servidor</strong>. Para recoger respuestas usa el enlace público.</p>
+      <PageHeader title="Descargar documentos" />
+      {!project.questions.length && <Toast title="El proyecto aún no tiene preguntas"><ToastLink href={`/proyectos/${project.id}/preguntas`}>Ir a Preguntas</ToastLink></Toast>}
+      {project.questions.some((q) => !q.reviewed) && <Toast title="Hay ítems de IA pendientes de revisión">Se marcarán así en los archivos. <ToastLink href={`/proyectos/${project.id}/preguntas`}>Revisar preguntas</ToastLink></Toast>}
       {error && <p className="alert-error mb-4" role="alert">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         {FORMATS.map(([id, name, desc, Icon]) => (

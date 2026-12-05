@@ -54,6 +54,7 @@ export default function Resultados() {
         <>
           <section className="card mb-4 space-y-3">
             <Problems id={project.id} problems={problems} />
+            {!!problems.length && <p className="text-sm text-slate-600">Para publicar, primero corrige {problems.length === 1 ? "1 pendiente" : `${problems.length} pendientes`}.</p>}
             {!pub && !problems.length && <p className="alert-info">Todo listo. Al publicar se crea un enlace y un código QR para compartir; podrás cerrar la encuesta cuando quieras.</p>}
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-primary" disabled={busy || !!problems.length} onClick={() => act("publish")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {pub ? "Actualizar publicación" : "Publicar encuesta"}</button>

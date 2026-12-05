@@ -134,6 +134,7 @@ describe("recorrido guiado", () => {
     expect([empty.done, empty.next?.slug]).toEqual([0, "configuracion"]);
     const demo = demoProject();
     expect(STEPS.find((s) => s.slug === "variables")!.missing!(demo)).toEqual([]);
+    expect(STEPS.find((s) => s.slug === "configuracion")!.missing!(demo)).toEqual([]);
   });
   it("lleva cada problema de publicación a su pantalla", () => {
     expect(fixFor("Completa responsable y contacto en el consentimiento.").slug).toBe("consentimiento");

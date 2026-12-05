@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AlertTriangle, Check, Cloud, Loader2, Save } from "lucide-react";
-import { ProgressBar, StepFooter, StepIntro } from "./Guide";
+import { AlertTriangle, Check, Loader2 } from "lucide-react";
+import { MissingToast, StepFooter } from "./Guide";
+import { ReportSteps } from "./NavStatus";
+import { ToastProvider } from "./Toast";
+import { STEPS } from "@/lib/guide";
 import { api } from "@/lib/client";
-import { listIndicators } from "@/lib/trace";
 import type { Core, Project, Question, Scale } from "@/lib/types";
 
 type Part = "core" | "questions" | "scales";
@@ -84,6 +86,10 @@ export function ProjectProvider({ initial, children }: { initial: Project; child
     return () => { window.removeEventListener("beforeunload", warn); void flush(); };
   }, [key, flush]);
 
+  const report = useContext(ReportSteps);
+  const done = STEPS.filter((s) => s.missing && !s.missing(data).length).map((s) => s.slug).join(",");
+  useEffect(() => report({ id: initial.id, done }), [report, initial.id, done]);
+
   const store: Store = {
     project: { ...initial, ...data },
     setCore: (fn) => change("core", (prev) => { const c = structuredClone(prev); fn(c); return c; }),
@@ -96,46 +102,36 @@ export function ProjectProvider({ initial, children }: { initial: Project; child
     for (const p of Object.keys(draft!) as Part[]) change(p, () => draft![p] as never);
     setDraft(null);
   };
-  const indicators = listIndicators(data.core.variables);
-  const covered = indicators.filter((x) => data.questions.some((q) => q.indicatorId === x.indicator.id)).length;
-  const pending = data.questions.filter((q) => !q.reviewed).length;
-
   return (
     <Ctx.Provider value={store}>
-      <div className="mb-5 rounded-2xl bg-gradient-to-r from-olive-700 to-violet-700 p-4 text-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs opacity-80">{initial.isDemo ? "PROYECTO DE DEMOSTRACIÓN (datos ficticios)" : "Proyecto"}</p>
-            <p className="truncate font-semibold">{data.core.config.title || "Sin título"}</p>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="flex items-center gap-1" role="status">
-              {status === "saved" ? <><Check className="size-4" /> Todo guardado</> : status === "saving" ? <><Loader2 className="size-4 animate-spin" /> Guardando…</> : status === "error" ? <><AlertTriangle className="size-4" /> Sin guardar</> : <><Cloud className="size-4" /> Se guardará solo…</>}
+      <ToastProvider>
+        <div className="mb-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold">{data.core.config.title || "Sin título"}</p>
+            {initial.isDemo && <span className="badge bg-violet-100 text-violet-800">Ejemplo ficticio</span>}
+            <span className="flex items-center gap-1 text-xs text-slate-600" role="status">
+              {status === "saved" ? <><Check className="size-3.5" /> Guardado</> : status === "error" ? <><AlertTriangle className="size-3.5 text-red-700" /> Sin guardar</> : <><Loader2 className="size-3.5 animate-spin" /> Guardando…</>}
             </span>
-            <button className="btn bg-white/15 hover:bg-white/25" onClick={() => void flush()}><Save className="size-4" /> Guardar ahora</button>
+            {status === "error" && <button className="btn-ghost" onClick={() => void flush()}>Reintentar</button>}
           </div>
         </div>
-        <ProgressBar id={initial.id} data={data} />
-        <p className="mt-2 text-xs opacity-90">
-          {data.core.variables.length} variables · {indicators.length} indicadores ({covered} con preguntas) · {data.questions.length} preguntas{pending ? ` · ${pending} por revisar` : ""}
-        </p>
-      </div>
-      {error && <p className="alert-error mb-4" role="alert">{error} Tu borrador se conserva en este navegador.</p>}
-      {draft ? (
-        <div className="card space-y-3">
-          <p className="text-sm">Hay un <strong>borrador sin guardar</strong> en este navegador. ¿Quieres restaurarlo?</p>
-          <div className="flex gap-2">
-            <button className="btn-primary" onClick={restore}>Restaurar borrador</button>
-            <button className="btn-ghost" onClick={() => { localStorage.removeItem(key); setDraft(null); }}>Descartar</button>
+        {error && <p className="alert-error mb-4" role="alert">{error} Tu borrador se conserva en este navegador.</p>}
+        {draft ? (
+          <div className="card space-y-3">
+            <p className="text-sm">Hay un <strong>borrador sin guardar</strong> en este navegador. ¿Quieres restaurarlo?</p>
+            <div className="flex gap-2">
+              <button className="btn-primary" onClick={restore}>Restaurar borrador</button>
+              <button className="btn-ghost" onClick={() => { localStorage.removeItem(key); setDraft(null); }}>Descartar</button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="animate-fade">
-          <StepIntro data={data} />
-          {children}
-          <StepFooter id={initial.id} />
-        </div>
-      )}
+        ) : (
+          <div className="animate-fade">
+            {children}
+            <StepFooter id={initial.id} data={data} />
+            <MissingToast id={initial.id} data={data} />
+          </div>
+        )}
+      </ToastProvider>
     </Ctx.Provider>
   );
 }

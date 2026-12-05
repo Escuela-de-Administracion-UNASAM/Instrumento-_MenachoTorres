@@ -43,3 +43,6 @@ next-env.d.ts
 
 # simulador local
 .n8n-sim.json
+
+# herramientas locales del asistente
+/.claude/

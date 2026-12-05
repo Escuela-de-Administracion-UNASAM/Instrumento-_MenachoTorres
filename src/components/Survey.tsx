@@ -7,23 +7,23 @@ import type { Design, Scale, Snapshot } from "@/lib/types";
 
 export function OptionPicker({ scale, name, value, onChange, layout }: { scale: Scale; name: string; value: number | undefined; onChange: (v: number) => void; layout: Design["layout"] }) {
   const visual = layout === "visual";
-  const container = layout === "tarjetas" ? "grid gap-2" : "grid grid-cols-1 gap-2 sm:flex sm:items-stretch";
+  const container = layout === "tarjetas" ? "grid gap-2" : "grid grid-cols-1 gap-2 @md:flex @md:items-stretch";
   return (
-    <div className={container}>
+    <div className="@container"><div className={container}>
       {scale.options.map((o) => {
         const on = value === o.value;
         return (
-          <label key={o.id} className={`relative flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-violet-500 ${layout !== "tarjetas" ? "sm:flex-1 sm:flex-col sm:justify-start sm:text-center" : ""} ${on ? "border-violet-600 bg-violet-50 shadow-sm" : "border-black/10 bg-white hover:border-olive-500"}`}>
+          <label key={o.id} className={`relative flex cursor-pointer items-center gap-3 rounded-xl border-2 p-3 text-sm transition has-focus-visible:ring-2 has-focus-visible:ring-violet-500 ${layout !== "tarjetas" ? "@md:min-w-0 @md:flex-1 @md:flex-col @md:justify-start @md:px-1.5 @md:text-center @md:text-xs @xl:px-3 @xl:text-sm" : ""} ${on ? "border-violet-600 bg-violet-50 shadow-sm" : "border-black/10 bg-white hover:border-olive-500"}`}>
             <input type="radio" className="sr-only" name={name} checked={on} onChange={() => onChange(o.value)} />
             {o.image ? <img src={o.image} alt="" style={{ width: visual ? scale.imageSize * 1.25 : scale.imageSize, maxWidth: "100%" }} className="rounded-lg object-contain" />
               : o.emoji ? <span aria-hidden className={visual ? "text-5xl" : "text-3xl"}>{o.emoji}</span>
               : <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${visual ? "size-12 text-lg" : "size-8"} ${on ? "bg-violet-600 text-white" : "bg-olive-100"}`}>{o.value}</span>}
-            <span className="leading-tight">{o.label}</span>
+            <span className="max-w-full break-words leading-tight hyphens-auto">{o.label}</span>
             {on && <Check className="absolute right-1 top-1 size-4 text-violet-700" />}
           </label>
         );
       })}
-    </div>
+    </div></div>
   );
 }
 
@@ -88,6 +88,7 @@ export function SurveyView({ snapshot, onStart, onSubmit, draftKey, initialStart
       </header>
       {step === "consent" && (
         <section className="card animate-fade space-y-3">
+          {design.showImages !== false && <img src="/diseno/portada.webp" alt="" width={1400} height={496} className="h-auto w-full rounded-xl" />}
           <p className="whitespace-pre-line text-sm">{design.presentation}</p>
           <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-5 text-olive-600" /> {consent.title}</h2>
           {consent.sections.map((s) => <div key={s.id}><h3 className="text-sm font-semibold">{s.heading}</h3><p className="whitespace-pre-line text-sm text-slate-700">{s.body}</p></div>)}
@@ -119,7 +120,7 @@ export function SurveyView({ snapshot, onStart, onSubmit, draftKey, initialStart
           {questions.map((q, i) => {
             const scale = scales.find((s) => s.id === q.scaleId);
             return (
-              <fieldset key={q.id} id={`q-${q.id}`} className={`${design.layout === "clasico" ? "card" : "card shadow-md"} ${missing.includes(q.id) ? "border-red-400" : ""}`}>
+              <fieldset key={q.id} id={`q-${q.id}`} className={`min-w-0 ${design.layout === "clasico" ? "card" : "card shadow-md"} ${missing.includes(q.id) ? "border-red-400" : ""}`}>
                 <legend className="sr-only">{q.text}</legend>
                 <p className={`mb-3 font-medium ${design.layout === "visual" ? "text-center text-lg" : ""}`}>
                   {design.showNumbers && <span className="mr-2 text-olive-600">{i + 1}.</span>}{q.text || "(sin texto)"}{q.required && <span className="text-red-600"> *</span>}
@@ -134,7 +135,9 @@ export function SurveyView({ snapshot, onStart, onSubmit, draftKey, initialStart
       )}
       {step === "done" && (
         <section className="card animate-fade space-y-2 text-center">
-          <Check className="mx-auto size-10 text-green-600" />
+          {design.showImages !== false
+            ? <img src="/diseno/gracias.webp" alt="" width={600} height={452} className="mx-auto h-auto w-full max-w-xs" />
+            : <Check className="mx-auto size-10 text-green-600" />}
           <p className="whitespace-pre-line">{design.thanks}</p>
           {!onSubmit && <button className="btn-ghost" onClick={() => { setStep("consent"); setAnswers({}); setAccepted(false); }}>Reiniciar vista previa</button>}
         </section>

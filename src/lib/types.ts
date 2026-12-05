@@ -68,6 +68,7 @@ export const designSchema = z.object({
   layout: z.enum(["clasico", "tarjetas", "visual"]),
   showProgress: z.boolean(),
   showNumbers: z.boolean(),
+  showImages: z.boolean().optional(), // ausente = visibles
   presentation: t(),
   instructions: t(),
   thanks: t(),
