@@ -11,7 +11,7 @@ El navegador nunca llama a n8n. Cada webhook exige el encabezado secreto `x-webh
 
 ## Cómo usar la aplicación (primera vez)
 
-1. Crea tu cuenta en `/registro` con el código de invitación que te entregue quien administra la herramienta.
+1. Abre la aplicación: entra directo a **Mis proyectos**, sin cuenta. Tus proyectos quedan ligados a ese navegador; si borras sus cookies, pierdes el acceso.
 2. En **Mis proyectos**, pulsa **Ver un ejemplo** para explorar un proyecto ficticio, o **Nuevo proyecto**.
 3. Sigue los pasos numerados del menú. Cada pantalla explica qué hacer y qué falta; el botón **Completar** lleva al paso pendiente.
 4. En **Publicar y resultados**, publica la encuesta y comparte el enlace o el código QR.
@@ -31,7 +31,7 @@ npm run dev
 | `N8N_BASE_URL` | URL de la instancia de n8n, sin barra final |
 | `N8N_WEBHOOK_SECRET` | Mismo valor que la credencial Header Auth de n8n |
 | `AUTH_SECRET` | Firma de la sesión, mínimo 32 caracteres (`openssl rand -base64 48`) |
-| `REGISTRATION_CODE` | Código de invitación para crear cuentas. Vacío = registro cerrado |
+| `REGISTRATION_CODE` | Sin uso mientras la aplicación funcione sin pantalla de acceso |
 | `INSECURE_COOKIE` | Solo para probar `npm start` por HTTP local (`1`). No usar en producción |
 
 La aplicación **no** guarda ninguna clave de IA: los créditos o la credencial de OpenAI viven solo en n8n.

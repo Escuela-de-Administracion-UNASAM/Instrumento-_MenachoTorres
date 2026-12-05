@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BadgeCheck, Check, ClipboardList, Download, FileText, GraduationCap, LayoutDashboard,
-  LogOut, Menu, X,
+  Menu, X,
 } from "lucide-react";
-import { logoutAction } from "@/app/actions";
 import { STEPS, TOOLS } from "@/lib/guide";
 import { ReportSteps, type StepStatus } from "./NavStatus";
 
@@ -55,10 +54,8 @@ export function Shell({ userName, children }: { userName: string; children: Reac
           </>
         )}
         <div className="mt-auto border-t border-black/5 pt-2">
-          <p className="truncate px-3 text-xs text-slate-500">{userName}</p>
-          <form action={logoutAction}>
-            <button className="btn mt-1 w-full justify-start px-3 text-slate-700 hover:bg-olive-100"><LogOut className="size-4" /> Cerrar sesión</button>
-          </form>
+          <p className="truncate px-3 text-xs font-medium text-slate-600">{userName}</p>
+          <p className="px-3 text-xs text-slate-500">Tus proyectos quedan ligados a este navegador.</p>
         </div>
         </div>
       </aside>

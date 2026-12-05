@@ -39,7 +39,13 @@ describe.skipIf(!existsSync(".next/BUILD_ID"))("flujo completo", () => {
   afterAll(() => { next?.kill(); server?.close(); });
 
   it("protege rutas privadas", async () => {
-    expect((await req("/panel")).status).toBe(307);
+    // sin cookie se entra al panel como invitado nuevo
+    const first = await req("/panel");
+    expect(first.status).toBe(200);
+    expect(first.headers.get("set-cookie")).toContain("it_session=");
+    expect((await req("/login")).headers.get("location")).toContain("/panel");
+    const guest = first.headers.get("set-cookie")!.split(";")[0];
+    expect((await req(`/api/projects/${p.id}`, { as: guest })).status).toBe(404);
     expect((await req(`/api/projects/${p.id}`)).status).toBe(401);
     expect((await req(`/api/projects/${p.id}`, { as: other })).status).toBe(404);
   });
