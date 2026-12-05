@@ -1,9 +1,10 @@
 import ExcelJS from "exceljs";
+import { operationalMatrix } from "../matrix";
 import { safeCell, toCsv } from "../stats";
 import { traceRows } from "../trace";
 import type { Project, Publication, SurveyResponse } from "../types";
 
-type Sheet = { name: string; rows: (string | number)[][]; widths?: number[] };
+type Sheet = { name: string; rows: (string | number)[][]; widths?: number[]; spans?: number[][] };
 
 export async function toXlsx(sheets: Sheet[]): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
@@ -11,10 +12,17 @@ export async function toXlsx(sheets: Sheet[]): Promise<Buffer> {
     const ws = wb.addWorksheet(s.name.slice(0, 31));
     s.rows.forEach((r) => ws.addRow(r.map((c) => (typeof c === "number" ? c : safeCell(c)))));
     ws.getRow(1).font = { bold: true };
+    // `spans` describe las filas de datos; la fila 1 es el encabezado.
+    s.spans?.forEach((r, y) => r.forEach((n, x) => { if (n > 1) ws.mergeCells(y + 2, x + 1, y + 1 + n, x + 1); }));
     ws.views = [{ state: "frozen", ySplit: 1 }];
     ws.columns.forEach((c, i) => { c.width = s.widths?.[i] ?? 22; c.alignment = { wrapText: true, vertical: "top" }; });
   }
   return Buffer.from(await wb.xlsx.writeBuffer());
+}
+
+export function operationalSheet(p: Project): Sheet {
+  const m = operationalMatrix(p.core.variables, p.questions);
+  return { name: "Operacionalización", rows: [m.head, ...m.rows], spans: m.spans, widths: m.widths.map((w) => Math.round(w * 20)) };
 }
 
 export function questionRows(p: Project): (string | number)[][] {

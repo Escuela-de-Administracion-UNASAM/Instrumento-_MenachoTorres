@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { instrumentBlocks, reviewBlocks, surveyBlocks } from "@/lib/export/blocks";
+import { instrumentBlocks, operationalBlocks, reviewBlocks, surveyBlocks } from "@/lib/export/blocks";
 import { toDocx } from "@/lib/export/docx";
 import { toHtml } from "@/lib/export/html";
 import { toPdf } from "@/lib/export/pdf";
-import { csv, questionRows, toXlsx } from "@/lib/export/sheets";
+import { csv, operationalSheet, questionRows, toXlsx } from "@/lib/export/sheets";
 import { AppError } from "@/lib/server/errors";
 import { fileResponse } from "@/lib/server/files";
 import { handler } from "@/lib/server/http";
@@ -13,7 +13,7 @@ import { requireApiSession } from "@/lib/server/session";
 import { evaluationMatrix } from "@/lib/validation";
 import { idSchema } from "@/lib/types";
 
-const query = z.object({ format: z.enum(["pdf", "docx", "xlsx", "csv", "html"]), doc: z.enum(["survey", "instrument", "ficha", "matriz"]), ref: z.string().max(64).default("") });
+const query = z.object({ format: z.enum(["pdf", "docx", "xlsx", "csv", "html"]), doc: z.enum(["survey", "instrument", "ficha", "matriz", "operacionalizacion"]), ref: z.string().max(64).default("") });
 
 export const GET = handler(async (req, { params }: { params: Promise<{ id: string }> }) => {
   const { userId } = await requireApiSession();
@@ -30,12 +30,18 @@ export const GET = handler(async (req, { params }: { params: Promise<{ id: strin
     const obs = [["Experto", "Ítem", "Observación"], ...reviews.flatMap((r) => project.questions.map((q, i) => [r.expertName, i + 1, r.items[q.id]?.observation ?? ""]).filter((x) => x[2]))];
     return fileResponse(await toXlsx([{ name: "Matriz", rows: [m.head, ...m.rows] }, { name: "Observaciones", rows: obs }]), `matriz-${title}`, "xlsx");
   }
+  if (doc === "operacionalizacion") {
+    const name = `operacionalizacion-${title}`;
+    if (format === "xlsx") return fileResponse(await toXlsx([operationalSheet(project)]), name, "xlsx");
+    if (format === "docx") return fileResponse(await toDocx(operationalBlocks(project), { landscape: true }), name, "docx");
+    if (format === "pdf") return fileResponse(toPdf(operationalBlocks(project), { landscape: true }), name, "pdf");
+    throw new AppError("La matriz se descarga en Word, Excel o PDF.");
+  }
   if (doc === "survey") {
     if (format === "csv") return fileResponse(csv(questionRows(project)), title, "csv");
     if (format === "html") return fileResponse(toHtml(project), title, "html");
     if (format === "xlsx") {
-      const ops = [["Variable", "Definición conceptual", "Definición operacional", "Escala de medición", "Dimensión", "Indicador"], ...project.core.variables.flatMap((v) => v.dimensions.flatMap((d) => d.indicators.map((i) => [v.name, v.conceptual, v.operational, v.measurementScale, d.name, i.name])))];
-      return fileResponse(await toXlsx([{ name: "Preguntas", rows: questionRows(project), widths: [6, 22, 22, 22, 60, 22, 50, 12, 30] }, { name: "Operacionalización", rows: ops }]), title, "xlsx");
+      return fileResponse(await toXlsx([{ name: "Preguntas", rows: questionRows(project), widths: [6, 22, 22, 22, 60, 22, 50, 12, 30] }, operationalSheet(project)]), title, "xlsx");
     }
   }
   if (format !== "pdf" && format !== "docx") throw new AppError("Formato no disponible para este documento.");

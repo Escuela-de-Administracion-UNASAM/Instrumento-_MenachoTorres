@@ -1,4 +1,5 @@
 import { SPECS } from "../instruments";
+import { MATRIX_TITLE, operationalMatrix } from "../matrix";
 import { traceRows } from "../trace";
 import type { Instrument, Project, Review, Scale } from "../types";
 import { DISCLAIMER, VERDICTS } from "../validation";
@@ -7,7 +8,7 @@ export type Block =
   | { t: "cover"; title: string; lines: string[] }
   | { t: "h"; text: string }
   | { t: "p"; text: string; bold?: boolean }
-  | { t: "table"; head: string[]; rows: string[][]; widths?: number[] }
+  | { t: "table"; head: string[]; rows: string[][]; widths?: number[]; spans?: number[][] }
   | { t: "item"; text: string; scale: Scale }
   | { t: "break" };
 
@@ -45,6 +46,15 @@ export function surveyBlocks(p: Project): Block[] {
   for (const s of used) out.push({ t: "p", text: `${s.name}: ${s.options.map((o) => `${o.value} = ${o.label}`).join("; ")}` });
   out.push({ t: "h", text: "Agradecimiento" }, { t: "p", text: d.thanks });
   return out;
+}
+
+export function operationalBlocks(p: Project): Block[] {
+  const m = operationalMatrix(p.core.variables, p.questions);
+  return [
+    { t: "h", text: MATRIX_TITLE },
+    { t: "p", text: `${p.isDemo ? "PROYECTO DE DEMOSTRACIÓN CON DATOS FICTICIOS\n" : ""}${p.core.config.title}` },
+    { t: "table", head: m.head, widths: m.widths, spans: m.spans, rows: m.rows.map((r) => r.map((c) => c || "—")) },
+  ];
 }
 
 export function instrumentBlocks(p: Project, i: Instrument): Block[] {

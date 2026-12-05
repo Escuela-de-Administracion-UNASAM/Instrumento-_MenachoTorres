@@ -13,9 +13,9 @@ function face(doc: jsPDF, x: number, y: number, mood: number) {
   doc.lines([[1.2, k, 2.8, k, 4, 0]], x - 2, y + 1.6 - k / 2);
 }
 
-export function toPdf(blocks: Block[]): Buffer {
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, H = 297, M = 20, CW = W - 2 * M;
+export function toPdf(blocks: Block[], { landscape = false } = {}): Buffer {
+  const doc = new jsPDF({ unit: "mm", format: "a4", orientation: landscape ? "landscape" : "portrait" });
+  const W = landscape ? 297 : 210, H = landscape ? 210 : 297, M = landscape ? 15 : 20, CW = W - 2 * M;
   let y = M;
   const need = (h: number) => { if (y + h > H - M) { doc.addPage(); y = M; } };
   const text = (s: string, size = 11, bold = false, gap = 2) => {
@@ -65,8 +65,9 @@ export function toPdf(blocks: Block[]): Buffer {
     else {
       const total = (b.widths ?? b.head.map(() => 1)).reduce((a, c) => a + c, 0);
       autoTable(doc, {
-        startY: y, head: [b.head.map(clean)], body: b.rows.map((r) => r.map(clean)), margin: { left: M, right: M }, theme: "grid",
-        styles: { fontSize: b.head.length > 6 ? 7 : 9, overflow: "linebreak", cellPadding: 1.5 }, headStyles: { fillColor: [100, 111, 46] },
+        startY: y, head: [b.head.map(clean)],
+        body: b.rows.map((r, n) => r.flatMap((c, i) => { const span = b.spans?.[n][i]; return span === 0 ? [] : [{ content: clean(c === "—" ? "-" : c), rowSpan: span ?? 1 }]; })), margin: { left: M, right: M }, theme: "grid",
+        styles: { fontSize: b.head.length > 6 && !landscape ? 7 : 9, overflow: "linebreak", cellPadding: 1.5 }, headStyles: { fillColor: [100, 111, 46] },
         columnStyles: Object.fromEntries((b.widths ?? b.head.map(() => 1)).map((w, i) => [i, { cellWidth: (CW * w) / total }])),
       });
       y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 5;

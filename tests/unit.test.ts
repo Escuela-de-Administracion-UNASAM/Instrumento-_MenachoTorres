@@ -6,15 +6,16 @@ import { readFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import { createSimulator } from "../scripts/n8n-sim.mjs";
 import { demoProject } from "@/lib/demo";
+import { operationalMatrix } from "@/lib/matrix";
 import { defaultScales, coherenceWarning, makeScale } from "@/lib/scales";
 import { computeResults, safeCell, validateAnswers } from "@/lib/stats";
 import { publishProblems, toSnapshot } from "@/lib/trace";
 import { coreSchema, questionsSchema, scalesSchema, snapshotSchema } from "@/lib/types";
-import { instrumentBlocks, reviewBlocks, surveyBlocks } from "@/lib/export/blocks";
+import { instrumentBlocks, operationalBlocks, reviewBlocks, surveyBlocks } from "@/lib/export/blocks";
 import { toDocx } from "@/lib/export/docx";
 import { toHtml } from "@/lib/export/html";
 import { toPdf } from "@/lib/export/pdf";
-import { questionRows, toXlsx } from "@/lib/export/sheets";
+import { operationalSheet, questionRows, toXlsx } from "@/lib/export/sheets";
 import { SPECS, newInstrument } from "@/lib/instruments";
 import { INSTRUMENT_TYPES } from "@/lib/types";
 
@@ -30,6 +31,18 @@ const chunk = (type: string, data: Buffer) => {
 };
 const ihdr = Buffer.from([0, 0, 0, 2, 0, 0, 0, 2, 8, 2, 0, 0, 0]);
 const PNG = "data:image/png;base64," + Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(Buffer.alloc(14))), chunk("IEND", Buffer.alloc(0))]).toString("base64");
+
+describe("matriz de operacionalización", () => {
+  it("tiene una fila por indicador, celdas combinadas que cuadran y todos los ítems", async () => {
+    const m = operationalMatrix(demo.core.variables, demo.questions);
+    expect(m.rows).toHaveLength(demo.core.variables.flatMap((v) => v.dimensions.flatMap((d) => d.indicators)).length);
+    for (const col of [0, 3]) expect(m.spans.reduce((a, r) => a + r[col], 0)).toBe(m.rows.length);
+    expect(m.rows.flatMap((r) => (r[5] ? r[5].split(", ") : []))).toHaveLength(demo.questions.filter((q) => q.indicatorId).length);
+    expect((await toDocx(operationalBlocks(demo), { landscape: true })).subarray(0, 2).toString()).toBe("PK");
+    expect(toPdf(operationalBlocks(demo), { landscape: true }).subarray(0, 4).toString()).toBe("%PDF");
+    expect((await toXlsx([operationalSheet(demo)])).subarray(0, 2).toString()).toBe("PK");
+  });
+});
 
 describe("dominio", () => {
   it("la demostración es válida, publicable y sin respuestas", () => {

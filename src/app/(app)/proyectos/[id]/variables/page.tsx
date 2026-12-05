@@ -1,7 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Table2, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { OperationalMatrix } from "@/components/OperationalMatrix";
 import { useProject } from "@/components/ProjectStore";
 import { Field, PageHeader, Tabs } from "@/components/ui";
 import { uid } from "@/lib/ids";
@@ -55,6 +56,7 @@ export default function Variables() {
   return (
     <>
       <PageHeader title="Variables" />
+      <a href="#matriz" className="btn-text -mt-2 mb-3 -ml-2"><Table2 className="size-4" /> Ver la matriz de operacionalización</a>
       <Tabs label="Tus variables" value={v.id} onChange={setSelected}
         tabs={variables.map((x, n) => ({ id: x.id, label: x.name.trim() || `Variable ${n + 1}`, hint: `Variable ${n + 1}`, pending: incomplete(x) }))}>
         <button className="btn-text" onClick={add}><Plus className="size-4" /> Otra variable</button>
@@ -142,6 +144,7 @@ export default function Variables() {
         </div>
         <button data-pendiente={ids.length ? undefined : "dato"} className="btn-ghost mt-4" onClick={() => edit(v.id, (x) => { x.dimensions.push(newDimension()); })}><Plus className="size-4" /> Agregar dimensión a «{name}»</button>
       </section>
+      <OperationalMatrix />
     </>
   );
 }
