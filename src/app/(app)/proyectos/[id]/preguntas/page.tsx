@@ -4,6 +4,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { AlertTriangle, ArrowDown, ArrowUp, Check, Copy, GripVertical, Loader2, Plus, SearchCheck, Sparkles, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useProject } from "@/components/ProjectStore";
 import { PageHeader, Toggle } from "@/components/ui";
@@ -27,13 +28,14 @@ export default function Preguntas() {
   };
   return (
     <>
-      <PageHeader title="Preguntas" description="Genera ítems por indicador o escríbelos. Arrastra para reordenar.">
-        <button className={tab === "items" ? "btn-violet" : "btn-ghost"} onClick={() => setTab("items")}>Ítems</button>
-        <button className={tab === "matriz" ? "btn-violet" : "btn-ghost"} onClick={() => setTab("matriz")}>Matriz de trazabilidad</button>
+      <PageHeader title="Preguntas">
+        <button className={tab === "items" ? "btn-violet" : "btn-ghost"} onClick={() => setTab("items")}>Mis preguntas</button>
+        <button className={tab === "matriz" ? "btn-violet" : "btn-ghost"} onClick={() => setTab("matriz")}>Matriz de coherencia</button>
       </PageHeader>
-      {tab === "matriz" ? <Matrix /> : (
+      {tab === "matriz" ? <><p className="mb-3 text-sm text-slate-600">Comprueba que cada pregunta corresponda a una variable, dimensión e indicador.</p><Matrix /></> : (
         <>
           <Generator />
+          {!project.questions.length && <p className="card mb-3 text-center text-sm text-slate-600">Todavía no hay preguntas. Elige un indicador arriba y pulsa <strong>Generar</strong>, o usa <strong>Agregar pregunta</strong> para escribirla tú.</p>}
           <DndContext id="preguntas" sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd}>
             <SortableContext items={project.questions.map((q) => q.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-3">
@@ -85,7 +87,8 @@ function Generator() {
   };
   return (
     <section className="card mb-4 space-y-3 border-violet-200">
-      <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-violet-600" /> Generar ítems con IA</h2>
+      <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-violet-600" /> Pedir preguntas a la IA</h2>
+      <p className="text-sm text-slate-600">Elige el indicador, el tipo de respuesta y cuántas preguntas quieres (máximo 8).</p>
       <div className="grid gap-2 md:grid-cols-[2fr_1fr_90px_auto]">
         <IndicatorSelect value={indicatorId} onChange={setIndicator} empty="Elige un indicador" />
         <select className="input" aria-label="Escala" value={scaleId} onChange={(e) => setScale(e.target.value)}>
@@ -94,8 +97,8 @@ function Generator() {
         <input className="input" type="number" aria-label="Cantidad de ítems" min={1} max={8} value={count} onChange={(e) => setCount(Math.max(1, Math.min(8, Number(e.target.value) || 1)))} />
         <button className="btn-violet" disabled={!indicatorId || busy} onClick={generate}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Generar</button>
       </div>
-      {!listIndicators(project.core.variables).length && <p className="text-sm text-slate-600">Primero crea indicadores en «Variables».</p>}
-      <p className="text-xs text-slate-500">Se envían a OpenAI (mediante n8n) solo la variable, definiciones, dimensión, indicador, población, objetivo, escala e ítems existentes. Los ítems generados quedan pendientes de revisión y validación.</p>
+      {!listIndicators(project.core.variables).length && <p className="alert-warn">Para usar la IA necesitas al menos un indicador. <Link className="font-semibold underline" href={`/proyectos/${project.id}/variables`}>Ir a Variables</Link></p>}
+      <p className="text-xs text-slate-500">Se envían al servicio de IA (OpenAI, mediante n8n) solo la variable, definiciones, dimensión, indicador, población, objetivo, escala e ítems existentes. Los ítems generados quedan pendientes de revisión y validación.</p>
       {error && <p className="alert-error" role="alert">{error}</p>}
     </section>
   );

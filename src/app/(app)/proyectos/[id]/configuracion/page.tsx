@@ -12,7 +12,7 @@ export default function Configuracion() {
   );
   return (
     <>
-      <PageHeader title="Configuración" description="Datos generales de la investigación. Se guardan automáticamente." />
+      <PageHeader title="Datos generales" description="No necesitas llenar todo ahora: tus cambios se guardan solos." />
       <div className="card grid gap-4 md:grid-cols-2">
         {f("title", "Título", { className: "md:col-span-2" })}
         {f("institution", "Institución")}

@@ -23,7 +23,7 @@ export default async function Panel() {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Panel</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Mis proyectos</h1>
         <div className="flex flex-wrap gap-2">
           <DemoButton />
           <Link href="/proyectos/nuevo" className="btn-primary"><PlusCircle className="size-4" /> Nuevo proyecto</Link>
@@ -31,7 +31,7 @@ export default async function Panel() {
       </div>
       {recent && (
         <section className="mb-6 animate-fade">
-          <p className="mb-2 text-sm text-slate-600">Indicadores del proyecto más reciente: <strong>{recent.core.config.title}</strong></p>
+          <p className="mb-2 text-sm text-slate-600">Resumen del proyecto más reciente: <strong>{recent.core.config.title}</strong></p>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {stats.map(([label, value, Icon]) => (
               <div key={label} className="card">
@@ -45,9 +45,18 @@ export default async function Panel() {
       )}
       <section className="space-y-3">
         {projects.length === 0 && (
-          <div className="card text-center text-sm text-slate-600">
-            <FolderOpen className="mx-auto mb-2 size-8 text-olive-500" />
-            Aún no tienes proyectos. Crea uno o carga la demostración.
+          <div className="card animate-fade space-y-4 text-center">
+            <FolderOpen className="mx-auto size-10 text-olive-500" />
+            <div>
+              <h2 className="text-lg font-semibold">Te damos la bienvenida</h2>
+              <p className="mt-1 text-sm text-slate-600">Aquí creas la encuesta de tu investigación, la compartes y recoges las respuestas.</p>
+            </div>
+            <ol className="grid gap-3 text-left text-sm sm:grid-cols-3">
+              {[["Prepara", "Datos de tu estudio y las variables que vas a medir."], ["Construye", "Preguntas, opciones de respuesta y consentimiento."], ["Comparte", "Publica, envía el enlace o QR y revisa los resultados."]].map(([title, text], i) => (
+                <li key={title} className="rounded-xl bg-olive-50 p-3"><strong className="block">{i + 1}. {title}</strong>{text}</li>
+              ))}
+            </ol>
+            <p className="text-sm text-slate-600">¿Primera vez? Pulsa <strong>Ver un ejemplo</strong> para explorar un proyecto ficticio ya armado, o <strong>Nuevo proyecto</strong> para empezar el tuyo.</p>
           </div>
         )}
         {projects.map((p) => (
@@ -60,18 +69,18 @@ export default async function Panel() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Link className="btn-primary" href={`/proyectos/${p.id}/configuracion`}>Abrir</Link>
+              <Link className="btn-primary" href={`/proyectos/${p.id}/configuracion`}>Continuar</Link>
               <DeleteProject id={p.id} title={p.title} />
             </div>
           </div>
         ))}
       </section>
       <section className="card mt-6">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Database className="size-4 text-olive-600" /> Capacidad de n8n Data Tables</h2>
+        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><Database className="size-4 text-olive-600" /> Espacio de almacenamiento</h2>
         {usage ? (
           <>
             <div className="h-2 overflow-hidden rounded-full bg-olive-100"><div className={`h-full ${percent > 80 ? "bg-red-500" : "bg-olive-500"}`} style={{ width: `${Math.max(percent, 1)}%` }} /></div>
-            <p className="mt-2 text-xs text-slate-600">Uso estimado: {(usage.bytes / 1024 / 1024).toFixed(2)} MB de 50 MB (límite predeterminado, compartido por toda la instancia).</p>
+            <p className="mt-2 text-xs text-slate-600">Uso estimado: {(usage.bytes / 1024 / 1024).toFixed(2)} MB de 50 MB, compartidos por todas las cuentas.</p>
             {percent > 80 && <p className="alert-warn mt-2">Queda poco espacio. Descarga tus resultados y elimina proyectos o imágenes que no uses.</p>}
           </>
         ) : <p className="text-xs text-slate-600">No se pudo calcular el uso.</p>}

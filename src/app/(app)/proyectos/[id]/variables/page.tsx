@@ -15,14 +15,20 @@ export default function Variables() {
     return confirm(`¿Eliminar ${what}?${n ? ` ${n} pregunta(s) quedarán sin indicador (no se borran).` : ""}`);
   };
   const add = () => setCore((d) => {
-    d.variables.push({ id: uid("v"), name: "", conceptual: "", operational: "", measurementScale: "Ordinal", dimensions: [] });
+    d.variables.push({ id: uid("v"), name: "", conceptual: "", operational: "", measurementScale: "Ordinal", dimensions: [{ id: uid("d"), name: "", indicators: [{ id: uid("i"), name: "" }] }] });
   });
   return (
     <>
-      <PageHeader title="Variables" description="Define cada variable, sus dimensiones e indicadores.">
+      <PageHeader title="Variables">
         <button className="btn-primary" onClick={add}><Plus className="size-4" /> Agregar variable</button>
       </PageHeader>
-      {!project.core.variables.length && <p className="card text-sm text-slate-600">Aún no hay variables.</p>}
+      {!project.core.variables.length && (
+        <div className="card space-y-3 text-center">
+          <p className="font-semibold">Empieza con tu primera variable</p>
+          <p className="text-sm text-slate-600">Crearemos los espacios para su primera dimensión e indicador; solo tienes que escribir los nombres.</p>
+          <button className="btn-primary" onClick={add}><Plus className="size-4" /> Agregar mi primera variable</button>
+        </div>
+      )}
       <div className="space-y-4">
         {project.core.variables.map((v, i) => (
           <section key={v.id} className="card animate-fade space-y-4">
@@ -36,7 +42,7 @@ export default function Variables() {
               }}><Trash2 className="size-4" /> Eliminar variable</button>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Nombre" value={v.name} onChange={(t) => edit(v.id, (x) => { x.name = t; })} />
+              <Field label="Nombre de la variable" value={v.name} onChange={(t) => edit(v.id, (x) => { x.name = t; })} />
               <Field label="Escala de medición" value={v.measurementScale} options={["Nominal", "Ordinal", "De intervalo", "De razón"]} onChange={(t) => edit(v.id, (x) => { x.measurementScale = t; })} />
               <Field label="Definición conceptual" area value={v.conceptual} onChange={(t) => edit(v.id, (x) => { x.conceptual = t; })} />
               <Field label="Definición operacional" area value={v.operational} onChange={(t) => edit(v.id, (x) => { x.operational = t; })} />

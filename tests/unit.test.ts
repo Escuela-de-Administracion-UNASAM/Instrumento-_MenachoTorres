@@ -1,3 +1,5 @@
+import { newProject } from "@/lib/defaults";
+import { STEPS, fixFor, progress } from "@/lib/guide";
 import { describe, expect, it } from "vitest";
 import { COMBINED, WORKFLOWS } from "../scripts/build-n8n.mjs";
 import { readFileSync } from "node:fs";
@@ -123,5 +125,19 @@ describe("flujos n8n", () => {
     expect((await call("it-proyectos", "usage", {})).data.bytes).toBeGreaterThan(0);
     expect((await call("it-proyectos", "delete", { userId: "u1", projectId: "p1" })).ok).toBe(true);
     expect((await call("it-proyectos", "list", { userId: "u1" })).data).toEqual([]);
+  });
+});
+
+describe("recorrido guiado", () => {
+  it("marca lo que falta en un proyecto nuevo y lo completa la demostración", () => {
+    const empty = progress(newProject("Mi tesis"));
+    expect([empty.done, empty.next?.slug]).toEqual([0, "configuracion"]);
+    const demo = demoProject();
+    expect(STEPS.find((s) => s.slug === "variables")!.missing!(demo)).toEqual([]);
+  });
+  it("lleva cada problema de publicación a su pantalla", () => {
+    expect(fixFor("Completa responsable y contacto en el consentimiento.").slug).toBe("consentimiento");
+    expect(fixFor("Hay una escala de imágenes en uso con opciones sin imagen.").slug).toBe("escalas");
+    expect(fixFor("Hay preguntas sin texto.").slug).toBe("preguntas");
   });
 });

@@ -27,7 +27,7 @@ export default function Exportar() {
   };
   return (
     <>
-      <PageHeader title="Exportar" description="Descarga el cuestionario. Las respuestas se descargan desde «Publicación y resultados»." />
+      <PageHeader title="Descargar documentos" description="Las respuestas se descargan desde «Publicar y resultados»." />
       {!project.questions.length && <p className="alert-warn mb-4">El proyecto aún no tiene preguntas.</p>}
       {project.questions.some((q) => !q.reviewed) && <p className="alert-warn mb-4">Hay ítems generados por IA pendientes de revisión; se marcarán así en los archivos.</p>}
       <p className="alert-info mb-4">El HTML autónomo sirve para mostrar o imprimir el cuestionario: <strong>no envía ni guarda respuestas en el servidor</strong>. Para recoger respuestas usa el enlace público.</p>

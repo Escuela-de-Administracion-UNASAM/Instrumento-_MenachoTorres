@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Cloud, Loader2, Save } from "lucide-react";
+import { ProgressBar, StepFooter, StepIntro } from "./Guide";
 import { api } from "@/lib/client";
 import { listIndicators } from "@/lib/trace";
 import type { Core, Project, Question, Scale } from "@/lib/types";
@@ -109,13 +110,14 @@ export function ProjectProvider({ initial, children }: { initial: Project; child
           </div>
           <div className="flex items-center gap-3 text-sm">
             <span className="flex items-center gap-1" role="status">
-              {status === "saved" ? <><Check className="size-4" /> Guardado</> : status === "saving" ? <><Loader2 className="size-4 animate-spin" /> Guardando…</> : status === "error" ? <><AlertTriangle className="size-4" /> Sin guardar</> : <><Cloud className="size-4" /> Cambios pendientes</>}
+              {status === "saved" ? <><Check className="size-4" /> Todo guardado</> : status === "saving" ? <><Loader2 className="size-4 animate-spin" /> Guardando…</> : status === "error" ? <><AlertTriangle className="size-4" /> Sin guardar</> : <><Cloud className="size-4" /> Se guardará solo…</>}
             </span>
-            <button className="btn bg-white/15 hover:bg-white/25" onClick={() => void flush()}><Save className="size-4" /> Guardar</button>
+            <button className="btn bg-white/15 hover:bg-white/25" onClick={() => void flush()}><Save className="size-4" /> Guardar ahora</button>
           </div>
         </div>
+        <ProgressBar id={initial.id} data={data} />
         <p className="mt-2 text-xs opacity-90">
-          {data.core.variables.length} variables · {indicators.length} indicadores ({covered} con ítems) · {data.questions.length} preguntas · {pending} pendientes de revisión
+          {data.core.variables.length} variables · {indicators.length} indicadores ({covered} con preguntas) · {data.questions.length} preguntas{pending ? ` · ${pending} por revisar` : ""}
         </p>
       </div>
       {error && <p className="alert-error mb-4" role="alert">{error} Tu borrador se conserva en este navegador.</p>}
@@ -127,7 +129,13 @@ export function ProjectProvider({ initial, children }: { initial: Project; child
             <button className="btn-ghost" onClick={() => { localStorage.removeItem(key); setDraft(null); }}>Descartar</button>
           </div>
         </div>
-      ) : <div className="animate-fade">{children}</div>}
+      ) : (
+        <div className="animate-fade">
+          <StepIntro data={data} />
+          {children}
+          <StepFooter id={initial.id} />
+        </div>
+      )}
     </Ctx.Provider>
   );
 }

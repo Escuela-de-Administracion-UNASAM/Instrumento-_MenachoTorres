@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Monitor, Smartphone, Tablet } from "lucide-react";
+import { Problems } from "@/components/Guide";
 import { useProject } from "@/components/ProjectStore";
 import { SurveyView } from "@/components/Survey";
 import { PageHeader } from "@/components/ui";
@@ -15,10 +16,10 @@ export default function VistaPrevia() {
   const problems = publishProblems(project);
   return (
     <>
-      <PageHeader title="Vista previa" description="Así lo verá la persona encuestada. Aquí no se guarda ninguna respuesta.">
+      <PageHeader title="Vista previa">
         {SIZES.map(([name, , Icon], i) => <button key={name} className={size === i ? "btn-violet" : "btn-ghost"} onClick={() => setSize(i)}><Icon className="size-4" /> {name}</button>)}
       </PageHeader>
-      {!!problems.length && <ul className="alert-warn mb-4 list-disc pl-8">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+      {!!problems.length && <div className="mb-4"><Problems id={project.id} problems={problems} /></div>}
       <div className={`mx-auto rounded-3xl border bg-[#f5f6f4] p-2 transition-all sm:p-4 ${SIZES[size][1]}`}>
         <SurveyView snapshot={toSnapshot(project)} />
       </div>

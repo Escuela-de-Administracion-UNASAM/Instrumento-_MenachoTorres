@@ -22,7 +22,7 @@ export default function Escalas() {
     .filter((x) => x.w);
   return (
     <>
-      <PageHeader title="Escalas" description="Edita las etiquetas o crea escalas nuevas. Cambiar de escala nunca borra preguntas." />
+      <PageHeader title="Escalas de respuesta" description="Cambiar de escala nunca borra preguntas." />
       <section className="card mb-4 flex flex-wrap items-end gap-3">
         <label><span className="label">Tipo</span>
           <select className="input" value={kind} onChange={(e) => setKind(e.target.value as ScaleKind)}>{SCALE_KINDS.map((k) => <option key={k} value={k}>{KIND_LABELS[k]}</option>)}</select>

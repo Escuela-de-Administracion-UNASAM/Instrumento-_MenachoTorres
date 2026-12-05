@@ -4,6 +4,7 @@
 import { Copy, Download, ExternalLink, Loader2, RefreshCw, Send } from "lucide-react";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState } from "react";
+import { Problems } from "@/components/Guide";
 import { useProject } from "@/components/ProjectStore";
 import { PageHeader } from "@/components/ui";
 import { api } from "@/lib/client";
@@ -45,14 +46,15 @@ export default function Resultados() {
 
   return (
     <>
-      <PageHeader title="Publicación y resultados" description="Solo se muestran respuestas reales recibidas por el enlace público.">
+      <PageHeader title="Publicar y resultados" description="Solo se muestran respuestas reales recibidas por el enlace público.">
         <button className="btn-ghost" onClick={() => void load()}><RefreshCw className="size-4" /> Actualizar datos</button>
       </PageHeader>
       {error && <p className="alert-error mb-4" role="alert">{error}</p>}
       {!data ? <p className="card text-sm">Cargando…</p> : (
         <>
           <section className="card mb-4 space-y-3">
-            {!!problems.length && <ul className="alert-warn list-disc pl-8">{problems.map((p) => <li key={p}>{p}</li>)}</ul>}
+            <Problems id={project.id} problems={problems} />
+            {!pub && !problems.length && <p className="alert-info">Todo listo. Al publicar se crea un enlace y un código QR para compartir; podrás cerrar la encuesta cuando quieras.</p>}
             <div className="flex flex-wrap items-center gap-2">
               <button className="btn-primary" disabled={busy || !!problems.length} onClick={() => act("publish")}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {pub ? "Actualizar publicación" : "Publicar encuesta"}</button>
               {pub && <button className={pub.isOpen ? "btn-danger" : "btn-violet"} disabled={busy} onClick={() => act(pub.isOpen ? "close" : "open")}>{pub.isOpen ? "Cerrar encuesta" : "Abrir encuesta"}</button>}

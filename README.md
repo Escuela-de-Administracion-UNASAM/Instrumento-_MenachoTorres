@@ -9,6 +9,13 @@ Navegador ──> API de Next.js (rutas y Server Actions) ──> Webhooks de n8
 
 El navegador nunca llama a n8n. Cada webhook exige el encabezado secreto `x-webhook-secret`.
 
+## Cómo usar la aplicación (primera vez)
+
+1. Crea tu cuenta en `/registro` con el código de invitación que te entregue quien administra la herramienta.
+2. En **Mis proyectos**, pulsa **Ver un ejemplo** para explorar un proyecto ficticio, o **Nuevo proyecto**.
+3. Sigue los pasos numerados del menú. Cada pantalla explica qué hacer y qué falta; el botón **Completar** lleva al paso pendiente.
+4. En **Publicar y resultados**, publica la encuesta y comparte el enlace o el código QR.
+
 ## 1. Instalación local
 
 Requiere Node.js 22 o superior.

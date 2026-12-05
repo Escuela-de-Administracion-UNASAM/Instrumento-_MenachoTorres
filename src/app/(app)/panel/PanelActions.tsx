@@ -10,7 +10,7 @@ export function DemoButton() {
     <form action={action}>
       <input type="hidden" name="demo" value="1" />
       <button className="btn-ghost" disabled={pending}>
-        {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4 text-violet-600" />} Cargar demostración
+        {pending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4 text-violet-600" />} Ver un ejemplo
       </button>
       {state?.error && <p className="alert-error mt-2">{state.error}</p>}
     </form>
