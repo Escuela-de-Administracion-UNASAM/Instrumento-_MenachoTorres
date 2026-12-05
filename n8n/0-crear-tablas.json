@@ -1,0 +1,404 @@
+{
+  "name": "IT - crear-tablas",
+  "nodes": [
+    {
+      "id": "crear-tablas-1",
+      "name": "Ejecutar una vez",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "crear-tablas-2",
+      "name": "Tabla users",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "users",
+        "columns": {
+          "column": [
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "email",
+              "type": "string"
+            },
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "passwordHash",
+              "type": "string"
+            },
+            {
+              "name": "registeredAt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-3",
+      "name": "Tabla projects",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "projects",
+        "columns": {
+          "column": [
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "title",
+              "type": "string"
+            },
+            {
+              "name": "isDemo",
+              "type": "boolean"
+            },
+            {
+              "name": "core",
+              "type": "string"
+            },
+            {
+              "name": "modifiedAt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-4",
+      "name": "Tabla questions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "questions",
+        "columns": {
+          "column": [
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "items",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-5",
+      "name": "Tabla scales",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "scales",
+        "columns": {
+          "column": [
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "items",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-6",
+      "name": "Tabla publications",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "publications",
+        "columns": {
+          "column": [
+            {
+              "name": "slug",
+              "type": "string"
+            },
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "isOpen",
+              "type": "boolean"
+            },
+            {
+              "name": "snapshot",
+              "type": "string"
+            },
+            {
+              "name": "publishedAt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-7",
+      "name": "Tabla responses",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "responses",
+        "columns": {
+          "column": [
+            {
+              "name": "responseId",
+              "type": "string"
+            },
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "slug",
+              "type": "string"
+            },
+            {
+              "name": "status",
+              "type": "string"
+            },
+            {
+              "name": "answers",
+              "type": "string"
+            },
+            {
+              "name": "participantCode",
+              "type": "string"
+            },
+            {
+              "name": "consentAt",
+              "type": "string"
+            },
+            {
+              "name": "completedAt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "crear-tablas-8",
+      "name": "Tabla expert_reviews",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "expert_reviews",
+        "columns": {
+          "column": [
+            {
+              "name": "reviewId",
+              "type": "string"
+            },
+            {
+              "name": "projectId",
+              "type": "string"
+            },
+            {
+              "name": "userId",
+              "type": "string"
+            },
+            {
+              "name": "review",
+              "type": "string"
+            },
+            {
+              "name": "modifiedAt",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      },
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Ejecutar una vez": {
+      "main": [
+        [
+          {
+            "node": "Tabla users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla users": {
+      "main": [
+        [
+          {
+            "node": "Tabla projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla projects": {
+      "main": [
+        [
+          {
+            "node": "Tabla questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla questions": {
+      "main": [
+        [
+          {
+            "node": "Tabla scales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla scales": {
+      "main": [
+        [
+          {
+            "node": "Tabla publications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla publications": {
+      "main": [
+        [
+          {
+            "node": "Tabla responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tabla responses": {
+      "main": [
+        [
+          {
+            "node": "Tabla expert_reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

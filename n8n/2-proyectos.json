@@ -1,0 +1,2249 @@
+{
+  "name": "IT - proyectos",
+  "nodes": [
+    {
+      "id": "proyectos-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "it-proyectos",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "it-proyectos"
+    },
+    {
+      "id": "proyectos-2",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? {};\nreturn [{ json: { ...(b.payload ?? {}), action: String(b.action ?? '') } }];"
+      }
+    },
+    {
+      "id": "proyectos-3",
+      "name": "Acción",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "get",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "get"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "create"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "update"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "delete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "usage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "usage"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-4",
+      "name": "Listar proyectos",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-5",
+      "name": "Resumen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Listar proyectos').all().map(i => i.json).filter(r => r.id !== undefined);\nreturn [{ json: { ok: true, data: rows.map(r => ({ id: r.projectId, title: r.title, isDemo: !!r.isDemo, updatedAt: r.modifiedAt })) } }];"
+      }
+    },
+    {
+      "id": "proyectos-6",
+      "name": "Responder list",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-7",
+      "name": "Leer proyecto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            },
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-8",
+      "name": "Comprobar proyecto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Leer proyecto').all().map(i => i.json).filter(r => r.id !== undefined);\nif (!rows.length) { return [{ json: { __error: \"Proyecto no encontrado.\", __status: 404 } }]; }\nreturn [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-9",
+      "name": "Existe",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        220
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.__error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-10",
+      "name": "Existe (error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        320
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $input.first().json.__error, status: $input.first().json.__status ?? 400 } }];"
+      }
+    },
+    {
+      "id": "proyectos-11",
+      "name": "Existe (responder error)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        320
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-12",
+      "name": "Leer preguntas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        220
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-13",
+      "name": "Leer escalas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        220
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-14",
+      "name": "Armar proyecto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const p = $('Leer proyecto').first().json;\nconst q = $('Leer preguntas').first().json;\nconst s = $('Leer escalas').first().json;\nreturn [{ json: { ok: true, data: { id: p.projectId, isDemo: !!p.isDemo, updatedAt: p.modifiedAt, core: p.core, questions: q.items ?? '[]', scales: s.items ?? '[]' } } }];"
+      }
+    },
+    {
+      "id": "proyectos-15",
+      "name": "Responder get",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        220
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-16",
+      "name": "Insertar proyecto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        440
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "title": "={{ $('Entrada').first().json.title }}",
+            "isDemo": "={{ $('Entrada').first().json.isDemo }}",
+            "core": "={{ $('Entrada').first().json.core }}",
+            "modifiedAt": "={{ $('Entrada').first().json.modifiedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isDemo",
+              "displayName": "isDemo",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "core",
+              "displayName": "core",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "modifiedAt",
+              "displayName": "modifiedAt",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-17",
+      "name": "Insertar preguntas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        880,
+        440
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "items": "={{ $('Entrada').first().json.questions }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-18",
+      "name": "Insertar escalas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        440
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "items": "={{ $('Entrada').first().json.scales }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-19",
+      "name": "Proyecto creado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        440
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-20",
+      "name": "Responder create",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        440
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-21",
+      "name": "Proyecto actual",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            },
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-22",
+      "name": "Comprobar propiedad",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        660
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Proyecto actual').all().map(i => i.json).filter(r => r.id !== undefined);\nif (!rows.length) { return [{ json: { __error: \"Proyecto no encontrado.\", __status: 404 } }]; }\nreturn [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-23",
+      "name": "Es propio",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        660
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.__error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-24",
+      "name": "Es propio (error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        760
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $input.first().json.__error, status: $input.first().json.__status ?? 400 } }];"
+      }
+    },
+    {
+      "id": "proyectos-25",
+      "name": "Es propio (responder error)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        760
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-26",
+      "name": "Preguntas actuales",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-27",
+      "name": "Escalas actuales",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-28",
+      "name": "Fusionar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        660
+      ],
+      "parameters": {
+        "jsCode": "const input = $('Entrada').first().json;\nconst p = $('Proyecto actual').first().json;\nconst q = $('Preguntas actuales').first().json;\nconst s = $('Escalas actuales').first().json;\nreturn [{ json: {\n  title: input.title ?? p.title, isDemo: !!p.isDemo, core: input.core ?? p.core, modifiedAt: input.modifiedAt,\n  questions: input.questions ?? q.items ?? '[]', scales: input.scales ?? s.items ?? '[]'\n} }];"
+      }
+    },
+    {
+      "id": "proyectos-29",
+      "name": "Guardar proyecto",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            },
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "title": "={{ $('Fusionar').first().json.title }}",
+            "isDemo": "={{ $('Fusionar').first().json.isDemo }}",
+            "core": "={{ $('Fusionar').first().json.core }}",
+            "modifiedAt": "={{ $('Fusionar').first().json.modifiedAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "isDemo",
+              "displayName": "isDemo",
+              "type": "boolean",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "core",
+              "displayName": "core",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "modifiedAt",
+              "displayName": "modifiedAt",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-30",
+      "name": "Guardar preguntas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "items": "={{ $('Fusionar').first().json.questions }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-31",
+      "name": "Guardar escalas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        660
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "projectId": "={{ $('Entrada').first().json.projectId }}",
+            "userId": "={{ $('Entrada').first().json.userId }}",
+            "items": "={{ $('Fusionar').first().json.scales }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "projectId",
+              "displayName": "projectId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "userId",
+              "displayName": "userId",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-32",
+      "name": "Proyecto guardado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        660
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-33",
+      "name": "Responder update",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        660
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-34",
+      "name": "Proyecto a borrar",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            },
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-35",
+      "name": "Comprobar borrado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        880
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Proyecto a borrar').all().map(i => i.json).filter(r => r.id !== undefined);\nif (!rows.length) { return [{ json: { __error: \"Proyecto no encontrado.\", __status: 404 } }]; }\nreturn [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-36",
+      "name": "Puede borrar",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        880
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.__error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-37",
+      "name": "Puede borrar (error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        980
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $input.first().json.__error, status: $input.first().json.__status ?? 400 } }];"
+      }
+    },
+    {
+      "id": "proyectos-38",
+      "name": "Puede borrar (responder error)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        980
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-39",
+      "name": "Borrar responses",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "responses"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-40",
+      "name": "Borrar publications",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "publications"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-41",
+      "name": "Borrar expert_reviews",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "expert_reviews"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-42",
+      "name": "Borrar questions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-43",
+      "name": "Borrar scales",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-44",
+      "name": "Borrar projects",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        880
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-45",
+      "name": "Proyecto borrado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        880
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "proyectos-46",
+      "name": "Responder delete",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        880
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "proyectos-47",
+      "name": "Todo users",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "users"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-48",
+      "name": "Todo projects",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        880,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-49",
+      "name": "Todo questions",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "questions"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-50",
+      "name": "Todo scales",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "scales"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-51",
+      "name": "Todo publications",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "publications"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-52",
+      "name": "Todo responses",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "responses"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-53",
+      "name": "Todo expert_reviews",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        1100
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "expert_reviews"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "proyectos-54",
+      "name": "Calcular uso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        1100
+      ],
+      "parameters": {
+        "jsCode": "let bytes = 0;\nfor (const n of [\"Todo users\",\"Todo projects\",\"Todo questions\",\"Todo scales\",\"Todo publications\",\"Todo responses\",\"Todo expert_reviews\"]) {\n  for (const i of $(n).all()) if (i.json.id !== undefined) bytes += JSON.stringify(i.json).length;\n}\nreturn [{ json: { ok: true, data: { bytes } } }];"
+      }
+    },
+    {
+      "id": "proyectos-55",
+      "name": "Responder usage",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        1100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acción": {
+      "main": [
+        [
+          {
+            "node": "Listar proyectos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leer proyecto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Insertar proyecto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Proyecto actual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Proyecto a borrar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Todo users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar proyectos": {
+      "main": [
+        [
+          {
+            "node": "Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resumen": {
+      "main": [
+        [
+          {
+            "node": "Responder list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer proyecto": {
+      "main": [
+        [
+          {
+            "node": "Comprobar proyecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar proyecto": {
+      "main": [
+        [
+          {
+            "node": "Existe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe": {
+      "main": [
+        [
+          {
+            "node": "Leer preguntas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Existe (error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existe (error)": {
+      "main": [
+        [
+          {
+            "node": "Existe (responder error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer preguntas": {
+      "main": [
+        [
+          {
+            "node": "Leer escalas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer escalas": {
+      "main": [
+        [
+          {
+            "node": "Armar proyecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar proyecto": {
+      "main": [
+        [
+          {
+            "node": "Responder get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar proyecto": {
+      "main": [
+        [
+          {
+            "node": "Insertar preguntas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar preguntas": {
+      "main": [
+        [
+          {
+            "node": "Insertar escalas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insertar escalas": {
+      "main": [
+        [
+          {
+            "node": "Proyecto creado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto creado": {
+      "main": [
+        [
+          {
+            "node": "Responder create",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto actual": {
+      "main": [
+        [
+          {
+            "node": "Comprobar propiedad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar propiedad": {
+      "main": [
+        [
+          {
+            "node": "Es propio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es propio": {
+      "main": [
+        [
+          {
+            "node": "Preguntas actuales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Es propio (error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es propio (error)": {
+      "main": [
+        [
+          {
+            "node": "Es propio (responder error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preguntas actuales": {
+      "main": [
+        [
+          {
+            "node": "Escalas actuales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escalas actuales": {
+      "main": [
+        [
+          {
+            "node": "Fusionar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fusionar": {
+      "main": [
+        [
+          {
+            "node": "Guardar proyecto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar proyecto": {
+      "main": [
+        [
+          {
+            "node": "Guardar preguntas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar preguntas": {
+      "main": [
+        [
+          {
+            "node": "Guardar escalas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar escalas": {
+      "main": [
+        [
+          {
+            "node": "Proyecto guardado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto guardado": {
+      "main": [
+        [
+          {
+            "node": "Responder update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto a borrar": {
+      "main": [
+        [
+          {
+            "node": "Comprobar borrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar borrado": {
+      "main": [
+        [
+          {
+            "node": "Puede borrar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puede borrar": {
+      "main": [
+        [
+          {
+            "node": "Borrar responses",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Puede borrar (error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puede borrar (error)": {
+      "main": [
+        [
+          {
+            "node": "Puede borrar (responder error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar responses": {
+      "main": [
+        [
+          {
+            "node": "Borrar publications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar publications": {
+      "main": [
+        [
+          {
+            "node": "Borrar expert_reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar expert_reviews": {
+      "main": [
+        [
+          {
+            "node": "Borrar questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar questions": {
+      "main": [
+        [
+          {
+            "node": "Borrar scales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar scales": {
+      "main": [
+        [
+          {
+            "node": "Borrar projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar projects": {
+      "main": [
+        [
+          {
+            "node": "Proyecto borrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto borrado": {
+      "main": [
+        [
+          {
+            "node": "Responder delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo users": {
+      "main": [
+        [
+          {
+            "node": "Todo projects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo projects": {
+      "main": [
+        [
+          {
+            "node": "Todo questions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo questions": {
+      "main": [
+        [
+          {
+            "node": "Todo scales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo scales": {
+      "main": [
+        [
+          {
+            "node": "Todo publications",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo publications": {
+      "main": [
+        [
+          {
+            "node": "Todo responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo responses": {
+      "main": [
+        [
+          {
+            "node": "Todo expert_reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todo expert_reviews": {
+      "main": [
+        [
+          {
+            "node": "Calcular uso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular uso": {
+      "main": [
+        [
+          {
+            "node": "Responder usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-olive-50: #f6f7ef;
+  --color-olive-100: #eaedd9;
+  --color-olive-200: #d6dcb6;
+  --color-olive-500: #7d8a3c;
+  --color-olive-600: #646f2e;
+  --color-olive-700: #4d5626;
+  --color-olive-900: #2d3218;
+  --animate-fade: fade 0.35s ease-out both;
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+body { background: #f5f6f4; color: #1f2421; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+@utility card { @apply rounded-2xl border border-black/5 bg-white p-5 shadow-sm; }
+@utility btn { @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500 disabled:pointer-events-none disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-olive-600 text-white hover:bg-olive-700; }
+@utility btn-violet { @apply btn bg-violet-600 text-white hover:bg-violet-700; }
+@utility btn-ghost { @apply btn border border-black/10 bg-white hover:bg-olive-50; }
+@utility btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50; }
+@utility icon-btn { @apply inline-flex cursor-pointer items-center justify-center rounded-lg p-2 text-slate-500 transition hover:bg-olive-100 hover:text-olive-900 disabled:pointer-events-none disabled:opacity-30; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100; }
+@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500; }
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+@utility alert { @apply rounded-xl border px-4 py-3 text-sm; }
+@utility alert-warn { @apply alert border-amber-200 bg-amber-50 text-amber-900; }
+@utility alert-error { @apply alert border-red-200 bg-red-50 text-red-800; }
+@utility alert-info { @apply alert border-violet-200 bg-violet-50 text-violet-900; }

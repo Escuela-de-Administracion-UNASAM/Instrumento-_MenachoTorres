@@ -1,0 +1,361 @@
+{
+  "name": "IT - resultados",
+  "nodes": [
+    {
+      "id": "resultados-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "it-resultados",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "it-resultados"
+    },
+    {
+      "id": "resultados-2",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? {};\nreturn [{ json: { ...(b.payload ?? {}), action: String(b.action ?? '') } }];"
+      }
+    },
+    {
+      "id": "resultados-3",
+      "name": "Acción",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "list",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "list"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "resultados-4",
+      "name": "Proyecto de resultados",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "projects"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            },
+            {
+              "keyName": "userId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.userId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "resultados-5",
+      "name": "Comprobar resultados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Proyecto de resultados').all().map(i => i.json).filter(r => r.id !== undefined);\nif (!rows.length) { return [{ json: { __error: \"Proyecto no encontrado.\", __status: 404 } }]; }\nreturn [{ json: { ok: true, data: null } }];"
+      }
+    },
+    {
+      "id": "resultados-6",
+      "name": "Puede ver",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.__error }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "resultados-7",
+      "name": "Puede ver (error)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        100
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { ok: false, error: $input.first().json.__error, status: $input.first().json.__status ?? 400 } }];"
+      }
+    },
+    {
+      "id": "resultados-8",
+      "name": "Puede ver (responder error)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1500,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "resultados-9",
+      "name": "Leer respuestas",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "responses"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "projectId",
+              "condition": "eq",
+              "keyValue": "={{ $('Entrada').first().json.projectId }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "resultados-10",
+      "name": "Formato respuestas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const rows = $('Leer respuestas').all().map(i => i.json).filter(r => r.id !== undefined);\nreturn [{ json: { ok: true, data: rows.map(r => ({ responseId: r.responseId, status: r.status, answers: r.answers, participantCode: r.participantCode, consentAt: r.consentAt, completedAt: r.completedAt })) } }];"
+      }
+    },
+    {
+      "id": "resultados-11",
+      "name": "Responder list",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acción": {
+      "main": [
+        [
+          {
+            "node": "Proyecto de resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proyecto de resultados": {
+      "main": [
+        [
+          {
+            "node": "Comprobar resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comprobar resultados": {
+      "main": [
+        [
+          {
+            "node": "Puede ver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puede ver": {
+      "main": [
+        [
+          {
+            "node": "Leer respuestas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Puede ver (error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puede ver (error)": {
+      "main": [
+        [
+          {
+            "node": "Puede ver (responder error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer respuestas": {
+      "main": [
+        [
+          {
+            "node": "Formato respuestas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formato respuestas": {
+      "main": [
+        [
+          {
+            "node": "Responder list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
